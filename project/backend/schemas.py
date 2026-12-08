@@ -9,12 +9,17 @@ class UserBase(BaseModel):
 
 class UserCreate(UserBase):
     password: str
+    role: str = "cashier"
 
 class UserResponse(UserBase):
     id: int
+    role: str = "cashier"
     created_at: datetime
     class Config:
         from_attributes = True
+
+class UserRoleUpdate(BaseModel):
+    role: str
 
 # --- Token Schemas ---
 class Token(BaseModel):
@@ -23,6 +28,7 @@ class Token(BaseModel):
 
 class TokenData(BaseModel):
     username: Optional[str] = None
+    role: Optional[str] = None
 
 # --- Product Schemas ---
 class ProductBase(BaseModel):
@@ -56,6 +62,9 @@ class BillItemCreate(BaseModel):
 
 class BillCreate(BaseModel):
     items: list[BillItemCreate]
+    payment_method: str = "CASH"
+    payment_status: str = "COMPLETED"
+    payment_reference: Optional[str] = None
 
 
 class BillItemResponse(BaseModel):
@@ -73,6 +82,9 @@ class BillItemResponse(BaseModel):
 class BillResponse(BaseModel):
     id: int
     total_amount: float
+    payment_method: str = "CASH"
+    payment_status: str = "COMPLETED"
+    payment_reference: Optional[str] = None
     created_at: datetime
     items: list[BillItemResponse]
 
@@ -83,6 +95,9 @@ class BillResponse(BaseModel):
 class BillSummaryResponse(BaseModel):
     id: int
     total_amount: float
+    payment_method: str = "CASH"
+    payment_status: str = "COMPLETED"
+    payment_reference: Optional[str] = None
     created_at: datetime
 
     class Config:

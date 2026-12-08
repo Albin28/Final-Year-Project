@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Plus, Edit2, Trash2, ShoppingCart, Grid, Package } from 'lucide-react';
-import api from '../api/axios';
-import ABCXYZMatrix from '../components/ABCXYZMatrix';
+import api from '../../api/axios';
+import ABCXYZMatrix from '../../components/ABCXYZMatrix';
 
 const Inventory = () => {
   const navigate = useNavigate();

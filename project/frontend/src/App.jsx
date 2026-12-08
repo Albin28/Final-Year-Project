@@ -1,23 +1,28 @@
 import React, { useContext } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, AuthContext } from './context/AuthContext';
-import Login from './pages/Login';
-import Register from './pages/Register';
-import Dashboard from './pages/Dashboard';
-import Inventory from './pages/Inventory';
-import POS from './pages/POS';
-import Accounts from './pages/Accounts';
-import Invoice from './pages/Invoice';
-import PurchaseOrders from './pages/PurchaseOrders';
-import FinancialAnalytics from './pages/FinancialAnalytics';
+import Login from './pages/shared/Login';
+import Register from './pages/shared/Register';
+import Dashboard from './pages/shared/Dashboard';
+import Inventory from './pages/manager/Inventory';
+import PurchaseOrders from './pages/manager/PurchaseOrders';
+import POS from './pages/cashier/POS';
+import Invoice from './pages/cashier/Invoice';
+import Accounts from './pages/admin/Accounts';
+import FinancialAnalytics from './pages/admin/FinancialAnalytics';
+import QRSettings from './pages/admin/QRSettings';
 import Sidebar from './components/Sidebar';
 import TopHeaderNav from './components/TopHeaderNav';
 
-const ProtectedRoute = ({ children }) => {
-  const { token } = useContext(AuthContext);
+const ProtectedRoute = ({ children, allowedRoles }) => {
+  const { token, user } = useContext(AuthContext);
 
   if (!token) {
     return <Navigate to="/login" replace />;
+  }
+
+  if (allowedRoles && user?.role && !allowedRoles.includes(user.role)) {
+    return <Navigate to="/" replace />;
   }
 
   return (
@@ -46,13 +51,23 @@ const AppRoutes = () => {
     <Routes>
       <Route path="/login" element={<PublicRoute><Login /></PublicRoute>} />
       <Route path="/register" element={<PublicRoute><Register /></PublicRoute>} />
+
+      {/* Shared */}
       <Route path="/" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
-      <Route path="/inventory" element={<ProtectedRoute><Inventory /></ProtectedRoute>} />
-      <Route path="/pos" element={<ProtectedRoute><POS /></ProtectedRoute>} />
-      <Route path="/po" element={<ProtectedRoute><PurchaseOrders /></ProtectedRoute>} />
-      <Route path="/analytics" element={<ProtectedRoute><FinancialAnalytics /></ProtectedRoute>} />
-      <Route path="/accounts" element={<ProtectedRoute><Accounts /></ProtectedRoute>} />
-      <Route path="/invoice/:billId" element={<ProtectedRoute><Invoice /></ProtectedRoute>} />
+
+      {/* Manager Mode */}
+      <Route path="/inventory" element={<ProtectedRoute allowedRoles={['manager']}><Inventory /></ProtectedRoute>} />
+      <Route path="/po" element={<ProtectedRoute allowedRoles={['manager']}><PurchaseOrders /></ProtectedRoute>} />
+
+      {/* Cashier Mode */}
+      <Route path="/pos" element={<ProtectedRoute allowedRoles={['cashier']}><POS /></ProtectedRoute>} />
+      <Route path="/invoice/:billId" element={<ProtectedRoute allowedRoles={['cashier']}><Invoice /></ProtectedRoute>} />
+
+      {/* Admin Mode */}
+      <Route path="/analytics" element={<ProtectedRoute allowedRoles={['admin']}><FinancialAnalytics /></ProtectedRoute>} />
+      <Route path="/accounts" element={<ProtectedRoute allowedRoles={['admin']}><Accounts /></ProtectedRoute>} />
+      <Route path="/qr-settings" element={<ProtectedRoute allowedRoles={['admin']}><QRSettings /></ProtectedRoute>} />
+
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );

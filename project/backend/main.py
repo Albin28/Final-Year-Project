@@ -1,6 +1,7 @@
+import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from routers import inventory, pos, auth, forecasting
+from routers import inventory, pos, auth, forecasting, settings
 from routers import purchase_orders
 from database import init_db
 
@@ -13,7 +14,7 @@ app = FastAPI(
     version="0.1.0"
 )
 
-# CORS configuration to allow frontend to connect
+# CORS configuration to allow local and deployed frontends to connect
 origins = [
     "http://localhost:3000",
     "http://127.0.0.1:3000",
@@ -22,6 +23,8 @@ origins = [
     "http://localhost:5174",
     "http://127.0.0.1:5174",
 ]
+_extra_origins = [o.strip() for o in os.getenv("CORS_ORIGINS", "").split(",") if o.strip()]
+origins.extend(_extra_origins)
 
 app.add_middleware(
     CORSMiddleware,
@@ -37,6 +40,12 @@ app.include_router(inventory.router)
 app.include_router(pos.router)
 app.include_router(forecasting.router)
 app.include_router(purchase_orders.router)
+app.include_router(settings.router)
+
+
+@app.get("/api/health")
+def health_check():
+    return {"status": "ok", "service": "NexusERP API"}
 
 # APScheduler lifecycle
 @app.on_event("startup")

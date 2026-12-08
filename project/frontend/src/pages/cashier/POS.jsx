@@ -1,8 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Printer } from 'lucide-react';
-import api from '../api/axios';
-import ThermalReceiptModal from '../components/ThermalReceiptModal';
+import { Printer, Banknote, CreditCard, QrCode, CheckCircle2 } from 'lucide-react';
+import { QRCodeSVG } from 'qrcode.react';
+import api from '../../api/axios';
+import ThermalReceiptModal from '../../components/ThermalReceiptModal';
 
 const emptyItem = { product_id: '', quantity: 1 };
 
@@ -15,6 +16,11 @@ const POS = () => {
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [activeReceipt, setActiveReceipt] = useState(null);
+  const [paymentMethod, setPaymentMethod] = useState('CASH');
+  const [upiId, setUpiId] = useState(import.meta.env.VITE_MERCHANT_UPI_ID || 'nexuserp@upi');
+  const [storeQrImage, setStoreQrImage] = useState(null);
+  const [paymentReference, setPaymentReference] = useState('');
+  const [upiConfirmed, setUpiConfirmed] = useState(false);
   const navigate = useNavigate();
 
   const productMap = useMemo(() => {
@@ -51,9 +57,20 @@ const POS = () => {
     }
   };
 
+  const fetchStoreQr = async () => {
+    try {
+      const res = await api.get('/settings/qr');
+      if (res.data?.qr_image) setStoreQrImage(res.data.qr_image);
+      if (res.data?.upi_id) setUpiId(res.data.upi_id);
+    } catch (err) {
+      console.error('Failed to load store QR settings', err);
+    }
+  };
+
   useEffect(() => {
     fetchProducts();
     fetchRecentBills();
+    fetchStoreQr();
   }, []);
 
   const updateItem = (index, key, value) => {
@@ -74,6 +91,11 @@ const POS = () => {
     setItems(items.filter((_, i) => i !== index));
   };
 
+  const upiUri = useMemo(() => {
+    const amount = estimatedTotal > 0 ? estimatedTotal.toFixed(2) : '0.00';
+    return `upi://pay?pa=${encodeURIComponent(upiId.trim() || 'nexuserp@upi')}&pn=NexusERP&am=${amount}&cu=INR`;
+  }, [upiId, estimatedTotal]);
+
   const createBill = async (e) => {
     e.preventDefault();
     setMessage('');
@@ -88,12 +110,24 @@ const POS = () => {
       return;
     }
 
+    if (paymentMethod === 'UPI_QR' && !upiConfirmed) {
+      setError('Please confirm that the UPI QR payment is completed before creating the bill.');
+      return;
+    }
+
     try {
       setSubmitting(true);
-      const res = await api.post('/pos/bills', { items: payloadItems });
-      setMessage(`Bill #${res.data.id} created successfully. Total: Rs. ${Number(res.data.total_amount).toFixed(2)}`);
+      const res = await api.post('/pos/bills', {
+        items: payloadItems,
+        payment_method: paymentMethod,
+        payment_status: 'COMPLETED',
+        payment_reference: paymentReference.trim() || null,
+      });
+      setMessage(`Bill #${res.data.id} created (${res.data.payment_method}). Total: Rs. ${Number(res.data.total_amount).toFixed(2)}`);
       setActiveReceipt(res.data);
       setItems([{ ...emptyItem }]);
+      setPaymentReference('');
+      setUpiConfirmed(false);
       fetchProducts();
       fetchRecentBills();
     } catch (err) {
@@ -186,11 +220,95 @@ const POS = () => {
             );
           })}
 
+          {/* Payment Mode Tabs */}
+          <div style={{ borderTop: '1px solid var(--border-color)', paddingTop: '0.85rem', display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+            <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', alignItems: 'center' }}>
+              <span style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-muted)', marginRight: '0.25rem' }}>Payment Mode:</span>
+              {[
+                { id: 'CASH', label: 'Cash', Icon: Banknote },
+                { id: 'CARD', label: 'Card', Icon: CreditCard },
+                { id: 'UPI_QR', label: 'UPI QR', Icon: QrCode },
+              ].map(({ id, label, Icon }) => {
+                const active = paymentMethod === id;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    className={active ? 'btn btn-primary' : 'btn btn-secondary'}
+                    style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', padding: '0.4rem 0.75rem', fontSize: '0.85rem' }}
+                    onClick={() => {
+                      setPaymentMethod(id);
+                      if (id !== 'UPI_QR') setUpiConfirmed(false);
+                    }}
+                  >
+                    <Icon size={15} /> {label}
+                  </button>
+                );
+              })}
+            </div>
+
+            {paymentMethod === 'CARD' && (
+              <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center', flexWrap: 'wrap', padding: '0.65rem 0.85rem', background: 'rgba(255,255,255,0.03)', border: '1px solid var(--border-color)', borderRadius: '6px' }}>
+                <input
+                  type="text"
+                  value={paymentReference}
+                  onChange={(e) => setPaymentReference(e.target.value)}
+                  placeholder="Card Last 4 Digits / Auth Ref (optional)"
+                  style={{ maxWidth: '280px' }}
+                />
+              </div>
+            )}
+
+            {paymentMethod === 'UPI_QR' && (
+              <div style={{ display: 'flex', gap: '1.25rem', alignItems: 'center', flexWrap: 'wrap', padding: '0.85rem', background: 'rgba(255,255,255,0.03)', border: '1px solid var(--border-color)', borderRadius: '8px' }}>
+                <div style={{ background: '#ffffff', padding: '10px', borderRadius: '8px', display: 'inline-flex' }}>
+                  {storeQrImage ? (
+                    <img src={storeQrImage} alt="Store UPI QR" style={{ width: '136px', height: '136px', objectFit: 'contain', display: 'block' }} />
+                  ) : (
+                    <QRCodeSVG value={upiUri} size={136} level="M" />
+                  )}
+                </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', flex: 1, minWidth: '220px' }}>
+                  <div style={{ fontWeight: 600, fontSize: '0.95rem' }}>
+                    Scan to Pay: Rs. {estimatedTotal.toFixed(2)}
+                  </div>
+                  <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+                    {storeQrImage ? 'Store QR (Managed by Admin)' : `Merchant UPI ID: ${upiId}`}
+                  </div>
+                  <input
+                    type="text"
+                    value={paymentReference}
+                    onChange={(e) => setPaymentReference(e.target.value)}
+                    placeholder="UTR / UPI Transaction ID (optional)"
+                    style={{ maxWidth: '280px', fontSize: '0.85rem' }}
+                  />
+                  <div>
+                    <button
+                      type="button"
+                      className={upiConfirmed ? 'btn btn-primary' : 'btn btn-secondary'}
+                      style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.85rem', borderColor: upiConfirmed ? '#10b981' : undefined, background: upiConfirmed ? '#059669' : undefined }}
+                      onClick={() => setUpiConfirmed((prev) => !prev)}
+                    >
+                      <CheckCircle2 size={15} />
+                      {upiConfirmed ? 'Payment Marked Completed' : 'Mark UPI Payment Completed'}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+
           <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', justifyContent: 'space-between' }}>
             <div style={{ fontWeight: 600 }}>Estimated Total: Rs. {estimatedTotal.toFixed(2)}</div>
             <div style={{ display: 'flex', gap: '0.5rem' }}>
               <button type="button" className="btn btn-secondary" onClick={addRow}>Add Item</button>
-              <button type="submit" className="btn btn-primary" disabled={submitting}>{submitting ? 'Creating...' : 'Create Bill'}</button>
+              <button
+                type="submit"
+                className="btn btn-primary"
+                disabled={submitting || (paymentMethod === 'UPI_QR' && !upiConfirmed)}
+              >
+                {submitting ? 'Creating...' : 'Create Bill'}
+              </button>
             </div>
           </div>
         </form>
@@ -218,6 +336,7 @@ const POS = () => {
             <tr>
               <th>Bill ID</th>
               <th>Date</th>
+              <th>Payment</th>
               <th>Total</th>
               <th style={{ width: '120px', textAlign: 'right' }}>Action</th>
             </tr>
@@ -227,6 +346,11 @@ const POS = () => {
               <tr key={bill.id}>
                 <td>#{bill.id}</td>
                 <td>{new Date(bill.created_at).toLocaleString()}</td>
+                <td>
+                  <span style={{ fontSize: '0.8rem', fontWeight: 600 }}>
+                    {bill.payment_method || 'CASH'}
+                  </span>
+                </td>
                 <td>Rs.{Number(bill.total_amount).toFixed(2)}</td>
                 <td style={{ textAlign: 'right', display: 'flex', gap: '0.4rem', justifyContent: 'flex-end', flexWrap: 'nowrap' }}>
                   <button
@@ -255,7 +379,7 @@ const POS = () => {
             ))}
             {recentBills.length === 0 && (
               <tr>
-                <td colSpan="4" style={{ textAlign: 'center', color: 'var(--text-muted)', padding: '2rem' }}>
+                <td colSpan="5" style={{ textAlign: 'center', color: 'var(--text-muted)', padding: '2rem' }}>
                   No bills yet.
                 </td>
               </tr>

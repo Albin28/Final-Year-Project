@@ -318,7 +318,19 @@ def reconcile_actuals(db: Session):
         .all()
     )
 
+    # Check store activity per date to avoid penalizing models for closed/gap days
+    dates_in_pending = {log.prediction_date for log in pending}
+    active_dates = set()
+    for d in dates_in_pending:
+        store_bills = db.query(models.Bill).filter(func.date(models.Bill.created_at) == d).count()
+        if store_bills > 0:
+            active_dates.add(d)
+
+    reconciled_count = 0
     for log in pending:
+        if log.prediction_date not in active_dates:
+            continue
+
         items = db.query(models.BillItem).filter(
             models.BillItem.product_id == log.product_id
         ).all()
@@ -327,6 +339,7 @@ def reconcile_actuals(db: Session):
         if not bill_ids:
             log.actual_qty = 0.0
             log.mae = log.predicted_qty
+            reconciled_count += 1
             continue
 
         bills_on_date = db.query(models.Bill).filter(
@@ -338,10 +351,11 @@ def reconcile_actuals(db: Session):
         actual_qty = sum(i.quantity for i in items if i.bill_id in bill_ids_on_date)
 
         log.actual_qty = float(actual_qty)
-        log.mae = abs(log.predicted_qty - log.actual_qty)
+        log.mae = round(abs(log.predicted_qty - log.actual_qty), 3)
+        reconciled_count += 1
 
     db.commit()
-    logger.info(f"Reconciled {len(pending)} prediction log entries.")
+    logger.info(f"Reconciled {reconciled_count} prediction log entries.")
 
 
 # -- Dashboard Stats ----------------------------------------------------------
@@ -419,7 +433,14 @@ def simulate_store_sales(db: Session, days: int = 1, fill_today: bool = True) ->
     prod_weights /= prod_weights.sum()
 
     for sim_date in target_dates:
-        num_customers = random.randint(70, 90)
+        existing_count = db.query(models.Bill).filter(func.date(models.Bill.created_at) == sim_date).count()
+        if existing_count >= 80:
+            logger.info(f"Date {sim_date} already has {existing_count} transactions. Skipping duplicate generation.")
+            continue
+        elif existing_count > 0:
+            num_customers = max(5, random.randint(70, 90) - existing_count)
+        else:
+            num_customers = random.randint(70, 90)
 
         for _ in range(num_customers):
             hour = random.randint(9, 21)

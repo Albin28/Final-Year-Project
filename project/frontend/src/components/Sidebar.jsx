@@ -1,10 +1,17 @@
 import React, { useContext } from 'react';
 import { NavLink } from 'react-router-dom';
-import { LayoutDashboard, Package, LogOut, Users, Receipt } from 'lucide-react';
+import { LayoutDashboard, Package, LogOut, Users, Receipt, QrCode, BarChart3, ClipboardList } from 'lucide-react';
 import { AuthContext } from '../context/AuthContext';
 
+const ROLE_LABELS = {
+  admin: 'Admin Mode',
+  manager: 'Manager Mode',
+  cashier: 'Cashier Mode',
+};
+
 const Sidebar = () => {
-  const { logout } = useContext(AuthContext);
+  const { logout, user } = useContext(AuthContext);
+  const role = (user?.role || 'cashier').toLowerCase();
 
   const sidebarStyle = {
     width: '260px',
@@ -54,38 +61,60 @@ const Sidebar = () => {
         <div style={{ width: '32px', height: '32px', backgroundColor: '#fff', borderRadius: '4px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           <span style={{ color: 'var(--primary-color)', fontWeight: 'bold', fontSize: '1.2rem' }}>N</span>
         </div>
-        <h1 style={{ fontSize: '1.25rem', fontWeight: 'bold', color: '#ffffff', margin: 0, letterSpacing: '0.5px' }}>
-          Nexus<span style={{ fontWeight: '400', opacity: 0.8 }}>ERP</span>
-        </h1>
+        <div>
+          <h1 style={{ fontSize: '1.25rem', fontWeight: 'bold', color: '#ffffff', margin: 0, letterSpacing: '0.5px' }}>
+            Nexus<span style={{ fontWeight: '400', opacity: 0.8 }}>ERP</span>
+          </h1>
+          <div style={{ fontSize: '11px', color: 'rgba(255,255,255,0.7)', textTransform: 'uppercase', letterSpacing: '0.6px' }}>
+            {ROLE_LABELS[role] || 'User Mode'}
+          </div>
+        </div>
       </div>
-      
+
       <div style={{ padding: '1rem 0', flex: 1 }}>
         <div style={{ padding: '0 1.5rem 0.5rem', fontSize: '11px', textTransform: 'uppercase', color: 'rgba(255,255,255,0.5)', fontWeight: '600', letterSpacing: '1px' }}>
-          Applications
+          {ROLE_LABELS[role] || 'Applications'}
         </div>
-        <NavLink to="/" style={({isActive}) => isActive ? activeStyle : linkStyle} end>
+
+        <NavLink to="/" style={({ isActive }) => (isActive ? activeStyle : linkStyle)} end>
           <LayoutDashboard size={18} style={iconStyle} /> Dashboard
         </NavLink>
-        <NavLink to="/inventory" style={({isActive}) => isActive ? activeStyle : linkStyle}>
-          <Package size={18} style={iconStyle} /> Inventory
-        </NavLink>
-        <NavLink to="/pos" style={({isActive}) => isActive ? activeStyle : linkStyle}>
-          <Receipt size={18} style={iconStyle} /> Point Of Sale
-        </NavLink>
-        <NavLink to="/po" style={({isActive}) => isActive ? activeStyle : linkStyle}>
-          <Package size={18} style={iconStyle} /> Purchase Orders
-        </NavLink>
-        <NavLink to="/analytics" style={({isActive}) => isActive ? activeStyle : linkStyle}>
-          <LayoutDashboard size={18} style={iconStyle} /> Financial Analytics
-        </NavLink>
-        <NavLink to="/accounts" style={({isActive}) => isActive ? activeStyle : linkStyle}>
-          <Users size={18} style={iconStyle} /> Accounts (Demo)
-        </NavLink>
+
+        {role === 'cashier' && (
+          <NavLink to="/pos" style={({ isActive }) => (isActive ? activeStyle : linkStyle)}>
+            <Receipt size={18} style={iconStyle} /> Point Of Sale
+          </NavLink>
+        )}
+
+        {role === 'manager' && (
+          <>
+            <NavLink to="/inventory" style={({ isActive }) => (isActive ? activeStyle : linkStyle)}>
+              <Package size={18} style={iconStyle} /> Inventory & Stock
+            </NavLink>
+            <NavLink to="/po" style={({ isActive }) => (isActive ? activeStyle : linkStyle)}>
+              <ClipboardList size={18} style={iconStyle} /> Purchase Orders
+            </NavLink>
+          </>
+        )}
+
+        {role === 'admin' && (
+          <>
+            <NavLink to="/analytics" style={({ isActive }) => (isActive ? activeStyle : linkStyle)}>
+              <BarChart3 size={18} style={iconStyle} /> Financial Analytics
+            </NavLink>
+            <NavLink to="/qr-settings" style={({ isActive }) => (isActive ? activeStyle : linkStyle)}>
+              <QrCode size={18} style={iconStyle} /> Store QR Settings
+            </NavLink>
+            <NavLink to="/accounts" style={({ isActive }) => (isActive ? activeStyle : linkStyle)}>
+              <Users size={18} style={iconStyle} /> Accounts & Roles
+            </NavLink>
+          </>
+        )}
       </div>
 
       <div style={{ padding: '1rem 0', borderTop: '1px solid rgba(255,255,255,0.1)' }}>
         <button onClick={logout} style={{ ...linkStyle, width: '100%', background: 'none', border: 'none', cursor: 'pointer', textAlign: 'left' }}>
-          <LogOut size={18} style={iconStyle} /> Logout
+          <LogOut size={18} style={iconStyle} /> Logout ({user?.username})
         </button>
       </div>
     </div>

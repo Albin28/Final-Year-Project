@@ -23,7 +23,10 @@ export const AuthProvider = ({ children }) => {
     if (token) {
       const payload = decodeToken(token);
       if (payload && payload.exp * 1000 > Date.now()) {
-        setUser({ username: payload.sub });
+        setUser({
+          username: payload.sub,
+          role: (payload.role || 'cashier').toLowerCase(),
+        });
       } else {
         // Token expired or invalid — clear it
         setToken(null);

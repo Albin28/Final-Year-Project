@@ -155,8 +155,13 @@ const ThermalReceiptModal = ({ bill, onClose }) => {
 
             <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '9px', color: '#6B7280', marginTop: '2px' }}>
               <span>Total Units: {totalItemsCount}</span>
-              <span>Mode: CASH / UPI</span>
+              <span>Mode: {bill.payment_method || 'CASH'} ({bill.payment_status || 'COMPLETED'})</span>
             </div>
+            {bill.payment_reference && (
+              <div style={{ fontSize: '9px', color: '#6B7280', textAlign: 'right', marginTop: '1px' }}>
+                Ref: {bill.payment_reference}
+              </div>
+            )}
 
             <div style={{ borderBottom: '1px dashed #6B7280', margin: '8px 0' }} />
 

@@ -13,6 +13,7 @@ from typing import Optional
 from datetime import datetime, date
 import models
 from database import get_db
+from routers.auth import require_role
 
 router = APIRouter(prefix="/api/po", tags=["Purchase Orders"])
 
@@ -96,7 +97,10 @@ def list_purchase_orders(db: Session = Depends(get_db)):
 
 
 @router.post("/auto-generate-low-stock")
-def auto_generate_low_stock_pos(db: Session = Depends(get_db)):
+def auto_generate_low_stock_pos(
+    current_user: models.User = Depends(require_role("manager")),
+    db: Session = Depends(get_db),
+):
     """
     Finds all products where quantity_in_stock <= reorder_level.
     Generates a unique, separate Purchase Order for each product with the
@@ -180,7 +184,11 @@ def auto_generate_low_stock_pos(db: Session = Depends(get_db)):
 
 
 @router.post("/", status_code=201)
-def create_purchase_order(body: POCreate, db: Session = Depends(get_db)):
+def create_purchase_order(
+    body: POCreate,
+    current_user: models.User = Depends(require_role("manager")),
+    db: Session = Depends(get_db),
+):
     product = db.query(models.Product).filter(models.Product.id == body.product_id).first()
     if not product:
         raise HTTPException(status_code=404, detail="Product not found")
@@ -206,7 +214,12 @@ def create_purchase_order(body: POCreate, db: Session = Depends(get_db)):
 
 
 @router.patch("/{po_id}/status")
-def update_po_status(po_id: int, body: POStatusUpdate, db: Session = Depends(get_db)):
+def update_po_status(
+    po_id: int,
+    body: POStatusUpdate,
+    current_user: models.User = Depends(require_role("manager")),
+    db: Session = Depends(get_db),
+):
     po = db.query(models.PurchaseOrder).filter(models.PurchaseOrder.id == po_id).first()
     if not po:
         raise HTTPException(status_code=404, detail="Purchase order not found")

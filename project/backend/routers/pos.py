@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session, selectinload
 import models
 import schemas
 from database import get_db
+from routers.auth import require_role
 
 router = APIRouter(
     prefix="/api/pos",
@@ -59,7 +60,11 @@ def _append_bill_to_excel(bill):
 
 
 @router.post("/bills", response_model=schemas.BillResponse)
-def create_bill(payload: schemas.BillCreate, db: Session = Depends(get_db)):
+def create_bill(
+    payload: schemas.BillCreate,
+    current_user: models.User = Depends(require_role("cashier")),
+    db: Session = Depends(get_db),
+):
     if not payload.items:
         raise HTTPException(status_code=400, detail="Bill must contain at least one item")
 
@@ -88,7 +93,22 @@ def create_bill(payload: schemas.BillCreate, db: Session = Depends(get_db)):
         total_amount += line_total
         bill_items_to_create.append((product, item.quantity, line_total))
 
-    bill = models.Bill(total_amount=total_amount)
+    allowed_methods = {"CASH", "CARD", "UPI_QR"}
+    payment_method = (payload.payment_method or "CASH").upper()
+    if payment_method not in allowed_methods:
+        raise HTTPException(status_code=400, detail="Unsupported payment method. Use CASH, CARD, or UPI_QR.")
+
+    allowed_statuses = {"COMPLETED", "PENDING"}
+    payment_status = (payload.payment_status or "COMPLETED").upper()
+    if payment_status not in allowed_statuses:
+        raise HTTPException(status_code=400, detail="Unsupported payment status. Use COMPLETED or PENDING.")
+
+    bill = models.Bill(
+        total_amount=total_amount,
+        payment_method=payment_method,
+        payment_status=payment_status,
+        payment_reference=payload.payment_reference.strip() if payload.payment_reference else None,
+    )
     db.add(bill)
     db.flush()
 

@@ -3,12 +3,12 @@ import { useNavigate } from 'react-router-dom';
 import { Package, AlertCircle, TrendingUp, Activity, ShieldCheck, CheckCircle2, Sliders, ShoppingCart, Printer } from 'lucide-react';
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { motion, AnimatePresence } from 'framer-motion';
-import api from '../api/axios';
-import FeatureImportanceChart from '../components/FeatureImportanceChart';
-import ModelStatusLED from '../components/ModelStatusLED';
-import AccuracyTrendChart from '../components/AccuracyTrendChart';
-import TodaySummaryWidgets from '../components/TodaySummaryWidgets';
-import RecentFeedsPanel from '../components/RecentFeedsPanel';
+import api from '../../api/axios';
+import FeatureImportanceChart from '../../components/FeatureImportanceChart';
+import ModelStatusLED from '../../components/ModelStatusLED';
+import AccuracyTrendChart from '../../components/AccuracyTrendChart';
+import TodaySummaryWidgets from '../../components/TodaySummaryWidgets';
+import RecentFeedsPanel from '../../components/RecentFeedsPanel';
 
 const Dashboard = () => {
   const navigate = useNavigate();
