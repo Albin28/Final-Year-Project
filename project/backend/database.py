@@ -12,6 +12,12 @@ _raw_db_url = os.getenv("DATABASE_URL", "").strip()
 if _raw_db_url:
     if _raw_db_url.startswith("postgres://"):
         _raw_db_url = _raw_db_url.replace("postgres://", "postgresql://", 1)
+    if _raw_db_url.startswith("postgresql://"):
+        try:
+            import psycopg  # noqa: F401
+            _raw_db_url = _raw_db_url.replace("postgresql://", "postgresql+psycopg://", 1)
+        except ImportError:
+            pass
     DATABASE_URL = _raw_db_url
     engine = create_engine(DATABASE_URL, pool_pre_ping=True)
 else:
