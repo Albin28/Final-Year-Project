@@ -14,9 +14,13 @@ const Login = () => {
     setError('');
     setLoading(true);
     try {
-      await login(username, password);
+      await login(username.trim(), password);
     } catch (err) {
-      setError(err.response?.data?.detail || 'Invalid username or password');
+      if (!err.response) {
+        setError('Cannot reach server (Render may be waking up—wait 40s and retry).');
+      } else {
+        setError(err.response?.data?.detail || 'Invalid username or password');
+      }
     } finally {
       setLoading(false);
     }
