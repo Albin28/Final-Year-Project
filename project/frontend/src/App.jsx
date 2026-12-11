@@ -1,4 +1,4 @@
-import React, { useContext } from 'react';
+import React, { useContext, useState } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, AuthContext } from './context/AuthContext';
 import Login from './pages/shared/Login';
@@ -16,6 +16,7 @@ import TopHeaderNav from './components/TopHeaderNav';
 
 const ProtectedRoute = ({ children, allowedRoles }) => {
   const { token, user } = useContext(AuthContext);
+  const [drawerOpen, setDrawerOpen] = useState(false);
 
   if (!token) {
     return <Navigate to="/login" replace />;
@@ -27,9 +28,9 @@ const ProtectedRoute = ({ children, allowedRoles }) => {
 
   return (
     <div className="app-container">
-      <TopHeaderNav />
+      <TopHeaderNav onMenuClick={() => setDrawerOpen((prev) => !prev)} />
       <div className="app-body">
-        <Sidebar />
+        <Sidebar isOpen={drawerOpen} onClose={() => setDrawerOpen(false)} />
         <div className="main-content">
           {children}
         </div>

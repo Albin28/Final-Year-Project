@@ -1,9 +1,10 @@
 import React, { useState, useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { Menu } from 'lucide-react';
 import { AuthContext } from '../context/AuthContext';
 import api from '../api/axios';
 
-const TopHeaderNav = () => {
+const TopHeaderNav = ({ onMenuClick }) => {
   const navigate = useNavigate();
   const { user, logout } = useContext(AuthContext);
 
@@ -83,7 +84,15 @@ const TopHeaderNav = () => {
       <div style={{ height: '48px', backgroundColor: 'var(--primary-color, #714B67)', borderBottom: '1px solid rgba(0,0,0,0.1)', display: 'flex', alignItems: 'center', padding: '0 1.5rem', color: 'white', zIndex: 30, position: 'relative' }}>
         
         {/* Left Side Branding & Interactive Nav Links */}
-        <div style={{ flex: 1, display: 'flex', alignItems: 'center', gap: '1.5rem' }}>
+        <div style={{ flex: 1, display: 'flex', alignItems: 'center', gap: '1rem' }}>
+          <button
+            type="button"
+            className="mobile-menu-btn"
+            onClick={onMenuClick}
+            aria-label="Open navigation menu"
+          >
+            <Menu size={20} />
+          </button>
           <div 
             onClick={() => navigate('/')}
             style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '0.4rem', fontWeight: '700', fontSize: '16px', letterSpacing: '-0.5px' }}
@@ -91,7 +100,7 @@ const TopHeaderNav = () => {
             <span>Nexus<span style={{ color: '#F59E0B' }}>ERP</span></span>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '1.2rem', marginLeft: '0.5rem' }}>
+          <div className="mobile-hide" style={{ display: 'flex', alignItems: 'center', gap: '1.2rem', marginLeft: '0.5rem' }}>
             <button
               onClick={() => setActiveModal(activeModal === 'apps' ? null : 'apps')}
               style={{ background: activeModal === 'apps' ? 'rgba(255,255,255,0.2)' : 'none', border: 'none', color: 'white', fontSize: '13px', fontWeight: '500', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '0.3rem', padding: '4px 10px', borderRadius: '4px' }}
