@@ -7,7 +7,7 @@
 
 ## 1. Authentication & Scope Baseline
 - **Current Active Model**: **Single Administrator User** (`admin` / `admin123`).
-- **Database Status**: Cleaned. Demo accounts (`manager`, `cashier`) removed from `01_Project/nexuserp.db`.
+- **Database Status**: Cleaned. Demo accounts (`manager`, `cashier`) removed from `project/nexuserp.db`.
 - **Seeding Status**: Updated `unify_top30_dataset.py` to seed only `admin`.
 - **Phase 2 Deferred Scope**: Multi-user Role-Based Access Control (Admin, Store Manager, Cashier) formally deferred to Phase 2 after the final review demo.
 
@@ -30,7 +30,7 @@
 ### A. Core ERP Subsystems
 - ✅ **FastAPI Backend**: Asynchronous REST endpoints running on `127.0.0.1:8000`.
 - ✅ **React 19 + Vite Frontend**: Responsive SPA with modular components running on `localhost:5173`.
-- ✅ **ACID Relational Storage**: Canonical SQLite database (`01_Project/nexuserp.db`).
+- ✅ **ACID Relational Storage**: Canonical SQLite database (`project/nexuserp.db`).
 - ✅ **Inventory Control**: Live stock balances, barcode lookups, low-stock notifications.
 - ✅ **POS Checkout**: Cart stock validation, instant inventory decrements, Excel export (`.xlsx`).
 - ✅ **80mm ESC/POS Thermal Receipt**: Browser-native thermal receipt modal (`ThermalReceiptModal.jsx`).

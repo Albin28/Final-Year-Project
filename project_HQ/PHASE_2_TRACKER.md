@@ -1,7 +1,7 @@
 # NexusERP — Phase 2 Tracker & Implementation Log
 **Scope**: Remaining 20% Implementation (Payments, Free Cloud Deployment, PWA App)  
 **Phase 1 Baseline**: Frozen in [CURRENT_STATUS.md](./CURRENT_STATUS.md) & [PROJECT_DETAILS.md](./PROJECT_DETAILS.md)  
-**Last Updated**: 9 December 2026  
+**Last Updated**: 11 December 2026  
 
 ---
 
@@ -12,7 +12,7 @@
 | **P2-1** | **POS Payment & UPI QR System** | Multi-mode POS checkout (`Cash`, `Card`, `UPI QR`) with a dedicated QR display tab/modal where the cashier verifies & marks the transaction as completed before finalizing the bill and decrementing stock. | ✅ COMPLETED | High |
 | **P2-2** | **Free Cloud Deployment** | Dual DB support (`SQLite` local / `PostgreSQL` via `DATABASE_URL` on Neon.tech), production CORS & env config, Frontend on **Vercel**, Backend on **Hugging Face Spaces (Docker)** or **Render**. | ✅ COMPLETED | High |
 | **P2-3** | **PWA (Installable App)** | Progressive Web App setup via `vite-plugin-pwa` (manifest, service worker, app icons, offline shell, mobile-responsive POS/Inventory tweaks). | ✅ COMPLETED | High |
-| **P2-4** | **Repo & Doc Hygiene** | Fix legacy `01_Project/` path references in docs, verify `test_all_modules.py`, add `.env.example` & root `README.md`. | 🟡 PLANNED | Critical Before GitHub |
+| **P2-4** | **Repo & Doc Hygiene** | Fix legacy `01_Project/` path references in docs, verify `test_all_modules.py`, add `.env.example` & root `README.md`. | ✅ COMPLETED | Critical Before GitHub |
 | **P2-5** | **3-Mode RBAC, Admin QR Upload & UI Reorganization** | Role-separated UI (`admin`, `manager`, `cashier`), Admin-exclusive Store QR image upload (`system_config`), Cashier-only POS checkout, Manager-only PO restock approval. | ✅ COMPLETED | High |
 
 ### Optional / Stretch Goals (Only if time permits after P2-1 to P2-4)
@@ -76,7 +76,7 @@
 
 ### P2-3: Progressive Web App (PWA) Setup (8 Dec 2026)
 - **Dependencies (`package.json`)**: Added `vite-plugin-pwa` (`devDependencies`).
-- **Assets (`project/frontend/public/`)**: Generated `pwa-192x192.png` and `pwa-512x512.png` app icons.
+- **Assets (`project/frontend/public/`)**: Custom NexusERP logo converted to `pwa-192x192.png`, `pwa-512x512.png`, and `favicon.png`; added live `/api/health` wake-up/status indicator & `autoCapitalize="none"` to `Login.jsx`.
 - **Configuration (`vite.config.js`, `index.html`)**: Configured `VitePWA` (`registerType: 'autoUpdate'`, standalone display, `manifest.webmanifest`, Workbox service worker `sw.js`) and added `theme-color` + `apple-touch-icon` metadata.
 
 ### P2-2: Free Cloud Deployment Prep (8 Dec 2026)
@@ -86,6 +86,15 @@
 - **Verification**: `main.py` import & `health_check()` verified (`{'status': 'ok', 'service': 'NexusERP API'}`).
 - **Neon PostgreSQL Seeding (8 Dec 2026)**: Installed `psycopg2-binary`, ran `unify_top30_dataset.py` + `database.init_db()` against Neon PostgreSQL (`30` products, `18,386` bills, and `admin`/`manager`/`cashier` accounts verified).
 - **Cloud Host Decision (8 Dec 2026)**: Hugging Face Spaces blocked `cpu-basic` downgrade/selection on the free account; switched target backend host to **Render.com (Free Web Service)** + **Vercel** (scheduled for tomorrow).
+- **Live Cloud Deployment & Verification (9–10 Dec 2026)**:
+  - Added `project/backend/requirements-cloud.txt` (`e16eb6c`) and `psycopg[binary]>=3.1.18` with `postgresql+psycopg://` auto-selection in `database.py` (`378fe45`).
+  - Configured production API fallback (`https://nexuserp-api-eqc7.onrender.com/api`) in `project/frontend/src/api/axios.js` (`da496a8`).
+  - Added `allow_origin_regex=r"https://.*\.vercel\.app"` in `main.py` and improved network/cold-start error handling + username trimming in `Login.jsx` (`6a0ee1b`).
+  - Verified live Render `/api/health` (`200 OK`), CORS preflight & `POST /api/auth/login`, and mobile Vercel login.
+
+### P2-4: Repo & Doc Hygiene (11 Dec 2026)
+- **Root Documentation**: Created `README.md` covering Phase 1 & Phase 2 features, 3-role credentials, local setup, cloud stack, and repository layout.
+- **Path Alignment**: Updated legacy `01_Project/` references to `project/` in `project_HQ/CURRENT_STATUS.md` and `project_HQ/PROJECT_DETAILS.md`.
 
 ---
 
@@ -93,7 +102,7 @@
 - [x] POS `Cash` / `Card` / `UPI QR` checkout flow implemented & build-verified
 - [x] Thermal receipt shows payment method & status
 - [x] Backend runs cleanly against both SQLite (local) and PostgreSQL (Neon — seeded with 30 products & 18,386 bills)
-- [ ] Deployed Frontend (Vercel) communicates with deployed Backend (Render Free) — *scheduled next*
+- [x] Deployed Frontend (Vercel) communicates with deployed Backend (Render Free) — *verified via live login & `/api/health`*
 - [x] PWA builds cleanly with `manifest.webmanifest` and `sw.js` (ready for Desktop & Mobile Chrome install)
 - [x] `test_all_modules.py` passed 6/6 integration checks (after P2-5)
 

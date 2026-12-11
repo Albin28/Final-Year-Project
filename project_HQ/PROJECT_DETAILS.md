@@ -17,7 +17,7 @@ Traditional retail MSMEs and small businesses face severe inventory inefficienci
 | Layer | Technologies & Libraries |
 | :--- | :--- |
 | **Backend Framework** | **FastAPI** (Python 3.10+ / 3.12), Uvicorn ASGI server |
-| **Database & ORM** | **SQLite 3** (`01_Project/nexuserp.db`), **SQLAlchemy ORM** |
+| **Database & ORM** | **SQLite 3** (`project/nexuserp.db`), **SQLAlchemy ORM** |
 | **Frontend Framework** | **React 19**, **Vite 6**, Lucide Icons, Axios, React Router v6 |
 | **Styling & UI** | Vanilla Modular CSS, Responsive Layouts, Glassmorphic / Dark-mode touches |
 | **AI / ML Engine** | `scikit-learn`, `prophet`, `statsmodels`, `scipy`, `numpy`, `pandas`, `openpyxl` |
@@ -121,24 +121,24 @@ Traditional retail MSMEs and small businesses face severe inventory inefficienci
 ```bash
 # From workspace root
 .venv/Scripts/python.exe -m uvicorn main:app --host 127.0.0.1 --port 8000
-# (Runs in 01_Project/backend)
+# (Runs in project/backend)
 ```
 
 ### Frontend Service
 ```bash
-# From 01_Project/frontend
+# From project/frontend
 npm run dev
 # (Accessible at http://localhost:5173)
 ```
 
 ### Full Regression Test Suite
 ```bash
-.venv/Scripts/python.exe 01_Project/backend/test_all_modules.py
+.venv/Scripts/python.exe project/backend/test_all_modules.py
 ```
 
 ### Pretrain Offline AI Cache
 ```bash
-.venv/Scripts/python.exe 01_Project/backend/pretrain_all_products.py
+.venv/Scripts/python.exe project/backend/pretrain_all_products.py
 ```
 
 ---
