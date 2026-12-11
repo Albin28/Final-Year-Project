@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 import models
 from database import get_db
 from routers.auth import get_current_user, require_role
+from routers.audit import log_audit
 
 router = APIRouter(prefix="/api/settings", tags=["Settings"])
 
@@ -65,6 +66,7 @@ async def upload_qr_settings(
     if upi_id is not None and upi_id.strip():
         _set_config(db, UPI_ID_KEY, upi_id.strip())
 
+    log_audit(db, current_user, "STORE_QR_UPDATED", f"UPI ID={upi_id or 'unchanged'}, Image={'uploaded' if file else 'unchanged'}")
     db.commit()
     return {
         "message": "Store QR settings updated.",
@@ -79,5 +81,6 @@ def reset_qr_image(
     db: Session = Depends(get_db),
 ):
     _set_config(db, QR_IMAGE_KEY, None)
+    log_audit(db, current_user, "STORE_QR_RESET", "Custom QR image removed")
     db.commit()
     return {"message": "Custom QR image removed. POS will use dynamic UPI QR."}

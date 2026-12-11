@@ -92,4 +92,16 @@ class PurchaseOrder(Base):
     # Status flow: Generated → Approved → Pending Delivery → Delivered
     status = Column(String, nullable=False, default="Generated")
     created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+
+class AuditLog(Base):
+    """Tracks role-exclusive actions across Admin, Manager, and Cashier modes."""
+    __tablename__ = "audit_logs"
+
+    id = Column(Integer, primary_key=True, index=True)
+    username = Column(String, nullable=False, index=True)
+    role = Column(String, nullable=False)
+    action = Column(String, nullable=False, index=True)
+    details = Column(String, nullable=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now(), server_default=func.now())

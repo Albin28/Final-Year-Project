@@ -10,6 +10,7 @@ import models
 import schemas
 from database import get_db
 from routers.auth import require_role
+from routers.audit import log_audit
 
 router = APIRouter(
     prefix="/api/pos",
@@ -124,6 +125,7 @@ def create_bill(
         )
         db.add(db_item)
 
+    log_audit(db, current_user, "POS_BILL_CREATED", f"Bill #{bill.id} | {payment_method} ({payment_status}) | Rs. {total_amount:.2f}")
     db.commit()
 
     created_bill = (

@@ -21,7 +21,33 @@ const POS = () => {
   const [storeQrImage, setStoreQrImage] = useState(null);
   const [paymentReference, setPaymentReference] = useState('');
   const [upiConfirmed, setUpiConfirmed] = useState(false);
+  const [quickSearch, setQuickSearch] = useState('');
   const navigate = useNavigate();
+
+  const filteredQuickProducts = useMemo(() => {
+    const q = quickSearch.trim().toLowerCase();
+    return products
+      .filter((p) => p.quantity_in_stock > 0 && (!q || p.name.toLowerCase().includes(q) || (p.category || '').toLowerCase().includes(q)))
+      .slice(0, 12);
+  }, [products, quickSearch]);
+
+  const handleQuickAdd = (product) => {
+    setItems((prev) => {
+      const existingIdx = prev.findIndex((it) => Number(it.product_id) === product.id);
+      if (existingIdx !== -1) {
+        return prev.map((it, idx) =>
+          idx === existingIdx
+            ? { ...it, quantity: Math.min(product.quantity_in_stock, (Number(it.quantity) || 0) + 1) }
+            : it
+        );
+      }
+      const emptyIdx = prev.findIndex((it) => !it.product_id);
+      if (emptyIdx !== -1) {
+        return prev.map((it, idx) => (idx === emptyIdx ? { product_id: String(product.id), quantity: 1 } : it));
+      }
+      return [...prev, { product_id: String(product.id), quantity: 1 }];
+    });
+  };
 
   const productMap = useMemo(() => {
     const map = new Map();
@@ -185,6 +211,35 @@ const POS = () => {
 
       {message && <div style={{ background: '#E8F7EE', color: '#1E7A3A', border: '1px solid #B9E6C8', padding: '0.75rem 1rem', borderRadius: '6px' }}>{message}</div>}
       {error && <div style={{ background: '#FDECEA', color: '#A12A2A', border: '1px solid #F5B5AD', padding: '0.75rem 1rem', borderRadius: '6px' }}>{error}</div>}
+
+      <div className="card" style={{ background: 'var(--card-bg)', border: '1px solid var(--border-color)', borderRadius: '8px' }}>
+        <div style={{ padding: '1rem 1rem 0.5rem', fontWeight: 600, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
+          <span>Quick Tap-to-Add</span>
+          <input
+            type="text"
+            value={quickSearch}
+            onChange={(e) => setQuickSearch(e.target.value)}
+            placeholder="Search product or category..."
+            style={{ maxWidth: '240px', padding: '0.35rem 0.6rem', fontSize: '0.85rem' }}
+          />
+        </div>
+        <div style={{ padding: '0.5rem 1rem 1rem', display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+          {filteredQuickProducts.map((p) => (
+            <button
+              key={p.id}
+              type="button"
+              onClick={() => handleQuickAdd(p)}
+              className="btn btn-secondary"
+              style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', padding: '0.45rem 0.7rem', fontSize: '0.8rem', minWidth: '130px' }}
+            >
+              <span style={{ fontWeight: 600 }}>{p.name}</span>
+              <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
+                Rs.{Number(p.price).toFixed(2)} · Stock: {p.quantity_in_stock}
+              </span>
+            </button>
+          ))}
+        </div>
+      </div>
 
       <div className="card" style={{ background: 'var(--card-bg)', border: '1px solid var(--border-color)', borderRadius: '8px' }}>
         <div style={{ padding: '1rem 1rem 0.5rem', fontWeight: 600 }}>Create Bill</div>

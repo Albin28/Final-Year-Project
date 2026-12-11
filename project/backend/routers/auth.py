@@ -116,7 +116,10 @@ def update_user_role(
     user = db.query(models.User).filter(models.User.id == user_id).first()
     if not user:
         raise HTTPException(status_code=404, detail="User not found")
+    old_role = user.role or "cashier"
     user.role = role
+    from routers.audit import log_audit
+    log_audit(db, current_user, "USER_ROLE_UPDATED", f"{user.username}: {old_role} -> {role}")
     db.commit()
     return {"id": user.id, "username": user.username, "role": user.role}
 

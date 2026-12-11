@@ -1,6 +1,6 @@
 import React, { useContext } from 'react';
 import { NavLink } from 'react-router-dom';
-import { LayoutDashboard, Package, LogOut, Users, Receipt, QrCode, BarChart3, ClipboardList, X } from 'lucide-react';
+import { LayoutDashboard, Package, LogOut, Users, Receipt, QrCode, BarChart3, ClipboardList, X, ShieldCheck } from 'lucide-react';
 import { AuthContext } from '../context/AuthContext';
 
 const ROLE_LABELS = {
@@ -115,6 +115,9 @@ const Sidebar = ({ isOpen = false, onClose }) => {
               </NavLink>
               <NavLink to="/accounts" onClick={handleNavClick} style={({ isActive }) => (isActive ? activeStyle : linkStyle)}>
                 <Users size={18} style={iconStyle} /> Accounts & Roles
+              </NavLink>
+              <NavLink to="/audit" onClick={handleNavClick} style={({ isActive }) => (isActive ? activeStyle : linkStyle)}>
+                <ShieldCheck size={18} style={iconStyle} /> Audit Trail
               </NavLink>
             </>
           )}

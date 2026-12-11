@@ -14,6 +14,7 @@ from datetime import datetime, date
 import models
 from database import get_db
 from routers.auth import require_role
+from routers.audit import log_audit
 
 router = APIRouter(prefix="/api/po", tags=["Purchase Orders"])
 
@@ -171,6 +172,8 @@ def auto_generate_low_stock_pos(
         db.add(po)
         created_pos.append(po)
 
+    if created_pos:
+        log_audit(db, current_user, "PO_AUTO_GENERATED", f"Generated {len(created_pos)} low-stock PO(s)")
     db.commit()
     for po in created_pos:
         db.refresh(po)
@@ -208,6 +211,7 @@ def create_purchase_order(
         status="Generated"
     )
     db.add(po)
+    log_audit(db, current_user, "PO_CREATED", f"{po_number} | {product.name} x {body.quantity}")
     db.commit()
     db.refresh(po)
     return _po_to_dict(po)
@@ -247,6 +251,7 @@ def update_po_status(
                 product.quantity_in_stock += po.quantity
                 inventory_updated = True
 
+    log_audit(db, current_user, "PO_STATUS_UPDATED", f"{po.po_number}: {old_status} -> {new_status}")
     db.commit()
     db.refresh(po)
 

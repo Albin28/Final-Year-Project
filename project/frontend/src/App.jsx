@@ -11,6 +11,7 @@ import Invoice from './pages/cashier/Invoice';
 import Accounts from './pages/admin/Accounts';
 import FinancialAnalytics from './pages/admin/FinancialAnalytics';
 import QRSettings from './pages/admin/QRSettings';
+import AuditLogs from './pages/admin/AuditLogs';
 import Sidebar from './components/Sidebar';
 import TopHeaderNav from './components/TopHeaderNav';
 
@@ -68,6 +69,7 @@ const AppRoutes = () => {
       <Route path="/analytics" element={<ProtectedRoute allowedRoles={['admin']}><FinancialAnalytics /></ProtectedRoute>} />
       <Route path="/accounts" element={<ProtectedRoute allowedRoles={['admin']}><Accounts /></ProtectedRoute>} />
       <Route path="/qr-settings" element={<ProtectedRoute allowedRoles={['admin']}><QRSettings /></ProtectedRoute>} />
+      <Route path="/audit" element={<ProtectedRoute allowedRoles={['admin']}><AuditLogs /></ProtectedRoute>} />
 
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

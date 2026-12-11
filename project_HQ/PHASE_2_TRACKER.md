@@ -14,6 +14,7 @@
 | **P2-3** | **PWA (Installable App)** | Progressive Web App setup via `vite-plugin-pwa` (manifest, service worker, app icons, offline shell, mobile-responsive POS/Inventory tweaks). | ✅ COMPLETED | High |
 | **P2-4** | **Repo & Doc Hygiene** | Fix legacy `01_Project/` path references in docs, verify `test_all_modules.py`, add `.env.example` & root `README.md`. | ✅ COMPLETED | Critical Before GitHub |
 | **P2-5** | **3-Mode RBAC, Admin QR Upload & UI Reorganization** | Role-separated UI (`admin`, `manager`, `cashier`), Admin-exclusive Store QR image upload (`system_config`), Cashier-only POS checkout, Manager-only PO restock approval. | ✅ COMPLETED | High |
+| **P2-6** | **Audit Trail, Mobile POS Quick-Add & Responsive Grids** | Admin-only `audit_logs` activity trail across all role actions, Tap-to-Add quick product cards in `POS.jsx`, and mobile single-column grid stacking (`<= 768px`). | ✅ COMPLETED | High |
 
 ### Optional / Stretch Goals (Only if time permits after P2-1 to P2-4)
 - **Multi-User RBAC (`Admin`, `Store Manager`, `Cashier`) + Audit Log**
@@ -95,6 +96,10 @@
 ### P2-4: Repo & Doc Hygiene (11 Dec 2026)
 - **Root Documentation**: Created `README.md` covering Phase 1 & Phase 2 features, 3-role credentials, local setup, cloud stack, and repository layout.
 - **Path Alignment**: Updated legacy `01_Project/` references to `project/` in `project_HQ/CURRENT_STATUS.md` and `project_HQ/PROJECT_DETAILS.md`.
+
+### P2-6: Audit Trail, Mobile POS Quick-Add & Responsive Grids (11 Dec 2026)
+- **Backend Audit (`models.py`, `routers/audit.py`, `main.py`)**: Added `audit_logs` table and `GET /api/audit/` (`admin`-only); hooked `log_audit()` into `pos.py`, `purchase_orders.py`, `settings.py`, and `auth.py`.
+- **Frontend (`AuditLogs.jsx`, `POS.jsx`, `index.css`, `App.jsx`, `Sidebar.jsx`)**: Added Admin-only Audit Trail page (`/audit`), searchable Tap-to-Add product cards in POS, and single-column grid stacking on `<= 768px` (preserving `#thermal-receipt-printable`).
 
 ---
 

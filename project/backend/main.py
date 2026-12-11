@@ -1,7 +1,7 @@
 import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from routers import inventory, pos, auth, forecasting, settings
+from routers import inventory, pos, auth, forecasting, settings, audit
 from routers import purchase_orders
 from database import init_db
 
@@ -42,6 +42,7 @@ app.include_router(pos.router)
 app.include_router(forecasting.router)
 app.include_router(purchase_orders.router)
 app.include_router(settings.router)
+app.include_router(audit.router)
 
 
 @app.get("/api/health")
