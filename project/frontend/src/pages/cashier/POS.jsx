@@ -26,10 +26,20 @@ const POS = () => {
 
   const filteredQuickProducts = useMemo(() => {
     const q = quickSearch.trim().toLowerCase();
-    return products
-      .filter((p) => p.quantity_in_stock > 0 && (!q || p.name.toLowerCase().includes(q) || (p.category || '').toLowerCase().includes(q)))
-      .slice(0, 12);
+    return products.filter(
+      (p) => !q || p.name.toLowerCase().includes(q) || (p.category || '').toLowerCase().includes(q)
+    );
   }, [products, quickSearch]);
+
+  const cartQtyMap = useMemo(() => {
+    const map = new Map();
+    items.forEach((it) => {
+      if (it.product_id && Number(it.quantity) > 0) {
+        map.set(Number(it.product_id), Number(it.quantity));
+      }
+    });
+    return map;
+  }, [items]);
 
   const handleQuickAdd = (product) => {
     setItems((prev) => {
@@ -213,8 +223,8 @@ const POS = () => {
       {error && <div style={{ background: '#FDECEA', color: '#A12A2A', border: '1px solid #F5B5AD', padding: '0.75rem 1rem', borderRadius: '6px' }}>{error}</div>}
 
       <div className="card" style={{ background: 'var(--card-bg)', border: '1px solid var(--border-color)', borderRadius: '8px' }}>
-        <div style={{ padding: '1rem 1rem 0.5rem', fontWeight: 600, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
-          <span>Quick Tap-to-Add</span>
+        <div style={{ padding: '0.85rem 1rem 0.4rem', fontWeight: 600, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
+          <span>Select Products (Tap to Add — {filteredQuickProducts.length} items)</span>
           <input
             type="text"
             value={quickSearch}
@@ -223,57 +233,94 @@ const POS = () => {
             style={{ maxWidth: '240px', padding: '0.35rem 0.6rem', fontSize: '0.85rem' }}
           />
         </div>
-        <div style={{ padding: '0.5rem 1rem 1rem', display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-          {filteredQuickProducts.map((p) => (
-            <button
-              key={p.id}
-              type="button"
-              onClick={() => handleQuickAdd(p)}
-              className="btn btn-secondary"
-              style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', padding: '0.45rem 0.7rem', fontSize: '0.8rem', minWidth: '130px' }}
-            >
-              <span style={{ fontWeight: 600 }}>{p.name}</span>
-              <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
-                Rs.{Number(p.price).toFixed(2)} · Stock: {p.quantity_in_stock}
-              </span>
-            </button>
-          ))}
+        <div className="pos-product-grid">
+          {filteredQuickProducts.map((p) => {
+            const qtyInCart = cartQtyMap.get(p.id) || 0;
+            const outOfStock = p.quantity_in_stock <= 0;
+            return (
+              <button
+                key={p.id}
+                type="button"
+                disabled={outOfStock}
+                onClick={() => handleQuickAdd(p)}
+                className={`pos-product-card ${qtyInCart > 0 ? 'in-cart' : ''}`}
+              >
+                {qtyInCart > 0 && (
+                  <span style={{
+                    position: 'absolute', top: '4px', right: '4px',
+                    background: '#10b981', color: '#ffffff', borderRadius: '999px',
+                    fontSize: '0.68rem', fontWeight: 700, padding: '1px 6px',
+                  }}>
+                    x{qtyInCart}
+                  </span>
+                )}
+                <img src={`/products/${p.id}.png`} alt={p.name} className="pos-product-icon" />
+                <span style={{
+                  fontWeight: 600, fontSize: '0.76rem', lineHeight: 1.2,
+                  display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden',
+                }}>
+                  {p.name}
+                </span>
+                <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>
+                  Rs.{Number(p.price).toFixed(0)} · {outOfStock ? 'Out' : `Stk: ${p.quantity_in_stock}`}
+                </span>
+              </button>
+            );
+          })}
         </div>
       </div>
 
       <div className="card" style={{ background: 'var(--card-bg)', border: '1px solid var(--border-color)', borderRadius: '8px' }}>
-        <div style={{ padding: '1rem 1rem 0.5rem', fontWeight: 600 }}>Create Bill</div>
+        <div style={{ padding: '1rem 1rem 0.5rem', fontWeight: 600 }}>Current Bill</div>
         <form onSubmit={createBill} style={{ padding: '1rem', display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-          {items.map((item, index) => {
-            const product = productMap.get(Number(item.product_id));
-            return (
-              <div key={index} style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr auto', gap: '0.75rem', alignItems: 'center' }}>
-                <select
-                  value={item.product_id}
-                  onChange={(e) => updateItem(index, 'product_id', e.target.value)}
-                  required
-                >
-                  <option value="">Select Product</option>
-                  {products.map((productOption) => (
-                    <option key={productOption.id} value={productOption.id}>
-                      {productOption.name} (Stock: {productOption.quantity_in_stock})
-                    </option>
-                  ))}
-                </select>
-                <input
-                  type="number"
-                  min="1"
-                  value={item.quantity}
-                  onChange={(e) => updateItem(index, 'quantity', e.target.value)}
-                  required
-                />
-                <div style={{ fontSize: '0.9rem', color: 'var(--text-muted)' }}>
-                  {product ? `Rs. ${Number(product.price).toFixed(2)}` : '-'}
+          {items.filter((it) => it.product_id).length === 0 ? (
+            <div style={{ color: 'var(--text-muted)', fontSize: '0.9rem', padding: '0.5rem 0' }}>
+              Tap any product above to add it to the bill.
+            </div>
+          ) : (
+            items.map((item, index) => {
+              if (!item.product_id) return null;
+              const product = productMap.get(Number(item.product_id));
+              if (!product) return null;
+              const qty = Number(item.quantity) || 1;
+              return (
+                <div key={product.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem', flexWrap: 'wrap', padding: '0.45rem 0.65rem', border: '1px solid var(--border-color)', borderRadius: '6px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', flex: 1, minWidth: '160px' }}>
+                    <img src={`/products/${product.id}.png`} alt={product.name} style={{ width: '28px', height: '28px', borderRadius: '4px' }} />
+                    <div>
+                      <div style={{ fontWeight: 600, fontSize: '0.85rem' }}>{product.name}</div>
+                      <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Rs. {Number(product.price).toFixed(2)} each</div>
+                    </div>
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+                    <button
+                      type="button"
+                      className="btn btn-secondary"
+                      style={{ padding: '0.2rem 0.55rem', fontSize: '0.85rem' }}
+                      onClick={() => (qty <= 1 ? removeRow(index) : updateItem(index, 'quantity', qty - 1))}
+                    >
+                      -
+                    </button>
+                    <span style={{ minWidth: '24px', textAlign: 'center', fontWeight: 600, fontSize: '0.88rem' }}>{qty}</span>
+                    <button
+                      type="button"
+                      className="btn btn-secondary"
+                      style={{ padding: '0.2rem 0.55rem', fontSize: '0.85rem' }}
+                      onClick={() => updateItem(index, 'quantity', Math.min(product.quantity_in_stock, qty + 1))}
+                    >
+                      +
+                    </button>
+                    <span style={{ minWidth: '72px', textAlign: 'right', fontWeight: 600, fontSize: '0.85rem' }}>
+                      Rs. {(product.price * qty).toFixed(2)}
+                    </span>
+                    <button type="button" className="btn btn-secondary" style={{ padding: '0.2rem 0.5rem', fontSize: '0.75rem' }} onClick={() => removeRow(index)}>
+                      Remove
+                    </button>
+                  </div>
                 </div>
-                <button type="button" className="btn btn-secondary" onClick={() => removeRow(index)}>Remove</button>
-              </div>
-            );
-          })}
+              );
+            })
+          )}
 
           {/* Payment Mode Tabs */}
           <div style={{ borderTop: '1px solid var(--border-color)', paddingTop: '0.85rem', display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
@@ -356,7 +403,7 @@ const POS = () => {
           <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', justifyContent: 'space-between' }}>
             <div style={{ fontWeight: 600 }}>Estimated Total: Rs. {estimatedTotal.toFixed(2)}</div>
             <div style={{ display: 'flex', gap: '0.5rem' }}>
-              <button type="button" className="btn btn-secondary" onClick={addRow}>Add Item</button>
+              <button type="button" className="btn btn-secondary" onClick={() => setItems([{ ...emptyItem }])}>Clear</button>
               <button
                 type="submit"
                 className="btn btn-primary"

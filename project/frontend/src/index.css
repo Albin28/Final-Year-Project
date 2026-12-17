@@ -482,7 +482,68 @@ tr:hover {
   display: none;
 }
 
+/* --- POS 3x10 Visual Product Matrix --- */
+.pos-product-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.6rem;
+  padding: 0.75rem 1rem 1rem;
+}
+
+.pos-product-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.35rem;
+  padding: 0.6rem 0.45rem;
+  background: var(--card-bg, #ffffff);
+  border: 1px solid var(--border-color, #e5e7eb);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+}
+
+.pos-product-card:hover:not(:disabled) {
+  border-color: var(--primary-color, #4f46e5);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  transform: translateY(-1px);
+}
+
+.pos-product-card.in-cart {
+  border-color: #10b981;
+  background: rgba(16, 185, 129, 0.06);
+}
+
+.pos-product-card:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.pos-product-icon {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+  border-radius: 8px;
+}
+
 @media (max-width: 768px) {
+  .pos-product-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 0.4rem !important;
+    padding: 0.5rem 0.65rem 0.75rem !important;
+  }
+
+  .pos-product-card {
+    padding: 0.45rem 0.25rem !important;
+  }
+
+  .pos-product-icon {
+    width: 34px !important;
+    height: 34px !important;
+  }
+
   .mobile-menu-btn,
   .mobile-drawer-close {
     display: inline-flex;
