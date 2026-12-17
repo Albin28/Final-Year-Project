@@ -272,6 +272,7 @@ def get_pending_count(db: Session = Depends(get_db)):
 
 
 def _po_to_dict(po: models.PurchaseOrder) -> dict:
+    updated = getattr(po, "updated_at", None) or po.created_at
     return {
         "id": po.id,
         "po_number": po.po_number,
@@ -283,5 +284,5 @@ def _po_to_dict(po: models.PurchaseOrder) -> dict:
         "total_amount": round(po.total_amount, 2),
         "status": po.status,
         "created_at": po.created_at.isoformat() if po.created_at else None,
-        "updated_at": po.updated_at.isoformat() if po.updated_at else None,
+        "updated_at": updated.isoformat() if updated else None,
     }
