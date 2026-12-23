@@ -16,6 +16,9 @@ app = FastAPI(
 
 # CORS configuration to allow local and deployed frontends to connect
 origins = [
+    "http://localhost",
+    "https://localhost",
+    "capacitor://localhost",
     "http://localhost:3000",
     "http://127.0.0.1:3000",
     "http://localhost:5173",

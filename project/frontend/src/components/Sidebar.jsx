@@ -37,7 +37,10 @@ const Sidebar = ({ isOpen = false, onClose }) => {
   const linkStyle = {
     display: 'flex',
     alignItems: 'center',
-    padding: '0.875rem 1.5rem',
+    paddingTop: '0.875rem',
+    paddingBottom: '0.875rem',
+    paddingRight: '1.5rem',
+    paddingLeft: '1.5rem',
     color: 'rgba(255,255,255,0.7)',
     textDecoration: 'none',
     fontWeight: '500',

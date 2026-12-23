@@ -1,7 +1,7 @@
 import React, { useState, useContext, useEffect, useCallback } from 'react';
 import { AuthContext } from '../../context/AuthContext';
 import { Link } from 'react-router-dom';
-import api from '../../api/axios';
+import api, { CLOUD_API_URL, LOCAL_API_URL, getApiBaseUrl, setApiBaseUrl } from '../../api/axios';
 
 const Login = () => {
   const [username, setUsername] = useState('');
@@ -10,6 +10,8 @@ const Login = () => {
   const [loading, setLoading] = useState(false);
   const [serverStatus, setServerStatus] = useState('checking'); // 'checking' | 'online' | 'offline'
   const [elapsedSec, setElapsedSec] = useState(0);
+  const [showServerConfig, setShowServerConfig] = useState(false);
+  const [customUrl, setCustomUrl] = useState(() => getApiBaseUrl());
   const { login } = useContext(AuthContext);
 
   const checkHealth = useCallback(async () => {
@@ -132,6 +134,54 @@ const Login = () => {
         <p style={{ textAlign: 'center', marginTop: '1.5rem', fontSize: '0.875rem', color: '#6B7280' }}>
           Don't have an account? <Link to="/register" style={{ color: '#4F46E5', textDecoration: 'none', fontWeight: '500' }}>Create account</Link>
         </p>
+
+        {/* Server Mode Switcher (Cloud vs Local Shop Wi-Fi) */}
+        <div style={{ marginTop: '1rem', borderTop: '1px solid #E5E7EB', paddingTop: '0.75rem', textAlign: 'center' }}>
+          <button
+            type="button"
+            onClick={() => setShowServerConfig((prev) => !prev)}
+            style={{ background: 'none', border: 'none', color: '#6B7280', fontSize: '0.75rem', cursor: 'pointer', textDecoration: 'underline' }}
+          >
+            {showServerConfig ? 'Hide Server Settings' : `Server: ${getApiBaseUrl().includes('onrender.com') ? 'Cloud (Render)' : 'Custom / Local'}`}
+          </button>
+
+          {showServerConfig && (
+            <div style={{ marginTop: '0.6rem', textAlign: 'left', background: '#F9FAFB', padding: '0.65rem', borderRadius: '0.5rem', border: '1px solid #E5E7EB', display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
+              <div style={{ display: 'flex', gap: '0.35rem' }}>
+                <button
+                  type="button"
+                  onClick={() => { setCustomUrl(CLOUD_API_URL); setApiBaseUrl(CLOUD_API_URL); checkHealth(); }}
+                  style={{ flex: 1, fontSize: '0.72rem', padding: '0.3rem', borderRadius: '4px', border: '1px solid #D1D5DB', background: 'white', cursor: 'pointer' }}
+                >
+                  Cloud (Render)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => { setCustomUrl(LOCAL_API_URL); setApiBaseUrl(LOCAL_API_URL); checkHealth(); }}
+                  style={{ flex: 1, fontSize: '0.72rem', padding: '0.3rem', borderRadius: '4px', border: '1px solid #D1D5DB', background: 'white', cursor: 'pointer' }}
+                >
+                  Localhost
+                </button>
+              </div>
+              <div style={{ display: 'flex', gap: '0.35rem' }}>
+                <input
+                  type="text"
+                  value={customUrl}
+                  onChange={(e) => setCustomUrl(e.target.value)}
+                  placeholder="http://192.168.1.10:8000/api"
+                  style={{ flex: 1, fontSize: '0.74rem', padding: '0.3rem 0.45rem' }}
+                />
+                <button
+                  type="button"
+                  onClick={() => { setApiBaseUrl(customUrl); checkHealth(); }}
+                  style={{ fontSize: '0.72rem', padding: '0.3rem 0.6rem', borderRadius: '4px', border: 'none', background: '#4F46E5', color: 'white', cursor: 'pointer' }}
+                >
+                  Apply
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

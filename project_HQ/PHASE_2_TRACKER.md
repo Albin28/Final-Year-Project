@@ -1,7 +1,7 @@
 # NexusERP — Phase 2 Tracker & Implementation Log
 **Scope**: Remaining 20% Implementation (Payments, Free Cloud Deployment, PWA App)  
 **Phase 1 Baseline**: Frozen in [CURRENT_STATUS.md](./CURRENT_STATUS.md) & [PROJECT_DETAILS.md](./PROJECT_DETAILS.md)  
-**Last Updated**: 11 December 2026  
+**Last Updated**: 23 December 2026  
 
 ---
 
@@ -15,6 +15,7 @@
 | **P2-4** | **Repo & Doc Hygiene** | Fix legacy `01_Project/` path references in docs, verify `test_all_modules.py`, add `.env.example` & root `README.md`. | ✅ COMPLETED | Critical Before GitHub |
 | **P2-5** | **3-Mode RBAC, Admin QR Upload & UI Reorganization** | Role-separated UI (`admin`, `manager`, `cashier`), Admin-exclusive Store QR image upload (`system_config`), Cashier-only POS checkout, Manager-only PO restock approval. | ✅ COMPLETED | High |
 | **P2-6** | **Audit Trail, Mobile POS Quick-Add & Responsive Grids** | Admin-only `audit_logs` activity trail across all role actions, Tap-to-Add quick product cards in `POS.jsx`, and mobile single-column grid stacking (`<= 768px`). | ✅ COMPLETED | High |
+| **P2-7** | **Capacitor Android Studio APK + Server Switcher** | Wrapped React `dist/` into `project/frontend/android/` via `@capacitor/android`, added Cloud/Local Wi-Fi server switcher on Login, and enabled Capacitor CORS origins in `main.py`. | ✅ COMPLETED | High |
 
 ### Optional / Stretch Goals (Only if time permits after P2-1 to P2-4)
 - **Multi-User RBAC (`Admin`, `Store Manager`, `Cashier`) + Audit Log**
@@ -100,6 +101,12 @@
 ### P2-6: Audit Trail, Mobile POS Quick-Add & Responsive Grids (11 Dec 2026)
 - **Backend Audit (`models.py`, `routers/audit.py`, `main.py`)**: Added `audit_logs` table and `GET /api/audit/` (`admin`-only); hooked `log_audit()` into `pos.py`, `purchase_orders.py`, `settings.py`, and `auth.py`.
 - **Frontend (`AuditLogs.jsx`, `POS.jsx`, `index.css`, `App.jsx`, `Sidebar.jsx`)**: Added Admin-only Audit Trail page (`/audit`), searchable Tap-to-Add product cards in POS, and single-column grid stacking on `<= 768px` (preserving `#thermal-receipt-printable`).
+
+### P2-7: Capacitor Android Studio Project & Server Switcher (23 Dec 2026)
+- **Capacitor Setup (`capacitor.config.json`, `project/frontend/android/`)**: Installed `@capacitor/core`, `@capacitor/cli`, `@capacitor/android`; initialized `com.nexuserp.app` (`cleartext: true` for local shop Wi-Fi HTTP).
+- **Dynamic Server Switcher (`axios.js`, `Login.jsx`)**: Added `localStorage` server override (`Cloud (Render)` vs `Localhost` / custom shop PC IP) so the APK runs both on cloud and offline local Wi-Fi.
+- **Backend CORS (`main.py`)**: Added `http://localhost`, `https://localhost`, and `capacitor://localhost` to `origins`.
+- **UI Polish (`POS.jsx`, `Sidebar.jsx`)**: Upgraded POS to 3×10 visual product matrix with 30 product icons (`public/products/`), and fixed `padding`/`paddingLeft` React style warning in `Sidebar.jsx`.
 
 ---
 
